@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* 让 Tailwind 扫描 Qute 模板里的类名（找不到该路径时会被忽略） */
+@source "../../templates/**/*.html";
+
+/* Alpine 初始化前隐藏 x-cloak 元素，避免闪烁 */
+[x-cloak] {
+  display: none !important;
+}

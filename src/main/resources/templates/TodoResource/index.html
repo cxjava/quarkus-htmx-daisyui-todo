@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo · Quarkus 4 + htmx + daisyUI</title>
+  {#bundle /}
+</head>
+<body class="min-h-screen bg-base-200">
+<main class="mx-auto max-w-xl p-4 sm:p-8">
+
+  <header class="mb-6 flex items-center justify-between"
+          x-data="{ theme: localStorage.getItem('theme') || 'light' }"
+          x-init="document.documentElement.dataset.theme = theme">
+    <h1 class="text-3xl font-bold">Todos</h1>
+    <button type="button" class="btn btn-ghost btn-sm"
+            @click="theme = theme === 'light' ? 'dark' : 'light';
+                    document.documentElement.dataset.theme = theme;
+                    localStorage.setItem('theme', theme)"
+            x-text="theme === 'light' ? '深色' : '浅色'">深色</button>
+  </header>
+
+  {#fragment id=section}
+  <section id="todo-section" class="card bg-base-100 shadow-xl">
+    <div class="card-body gap-4">
+
+      <form class="join w-full"
+            hx-post="/todos?filter={filter}"
+            hx-target="#todo-section"
+            hx-swap="outerHTML">
+        <input id="new-todo" name="title" type="text" class="input join-item w-full"
+               placeholder="要做什么？" maxlength="200" autocomplete="off" autofocus required>
+        <button type="submit" class="btn btn-primary join-item">添加</button>
+      </form>
+
+      {#if todos.isEmpty}
+        <p class="py-8 text-center text-base-content/60">这里还没有待办。</p>
+      {#else}
+        <ul class="list">
+          {#for todo in todos}
+          <li class="list-row items-center" x-data="{ editing: false }">
+            <input type="checkbox" class="checkbox checkbox-primary" aria-label="完成"
+                   {#if todo.done}checked{/if}
+                   hx-post="/todos/{todo.id}/toggle?filter={filter}"
+                   hx-target="#todo-section"
+                   hx-swap="outerHTML">
+
+            <div class="list-col-grow">
+              <span x-show="!editing"
+                    @dblclick="editing = true; $nextTick(() => $refs.edit.focus())"
+                    class="cursor-text select-none {#if todo.done}line-through opacity-50{/if}">{todo.title}</span>
+              <form x-show="editing" x-cloak
+                    hx-put="/todos/{todo.id}?filter={filter}"
+                    hx-target="#todo-section"
+                    hx-swap="outerHTML">
+                <input x-ref="edit" name="title" value="{todo.title}" type="text"
+                       class="input input-sm w-full" maxlength="200" required
+                       @keydown.escape="editing = false"
+                       @blur="editing = false">
+              </form>
+            </div>
+
+            <button type="button" class="btn btn-ghost btn-square btn-sm" aria-label="删除"
+                    hx-delete="/todos/{todo.id}?filter={filter}"
+                    hx-target="#todo-section"
+                    hx-swap="outerHTML">✕</button>
+          </li>
+          {/for}
+        </ul>
+      {/if}
+
+      <footer class="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span>剩余 {remaining} 项</span>
+
+        <div class="join">
+          <a class="btn btn-sm join-item {#if filter == 'all'}btn-active{/if}"
+             href="/?filter=all"
+             hx-get="/?filter=all" hx-target="#todo-section" hx-swap="outerHTML" hx-push-url="true">全部</a>
+          <a class="btn btn-sm join-item {#if filter == 'active'}btn-active{/if}"
+             href="/?filter=active"
+             hx-get="/?filter=active" hx-target="#todo-section" hx-swap="outerHTML" hx-push-url="true">未完成</a>
+          <a class="btn btn-sm join-item {#if filter == 'done'}btn-active{/if}"
+             href="/?filter=done"
+             hx-get="/?filter=done" hx-target="#todo-section" hx-swap="outerHTML" hx-push-url="true">已完成</a>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-sm"
+                hx-delete="/todos/completed?filter={filter}"
+                hx-target="#todo-section"
+                hx-swap="outerHTML">清除已完成</button>
+      </footer>
+    </div>
+  </section>
+  {/fragment}
+
+</main>
+</body>
+</html>
