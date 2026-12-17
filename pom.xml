@@ -16,7 +16,7 @@
 
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
-    <quarkus.platform.version>4.0.2</quarkus.platform.version>
+    <quarkus.platform.version>4.0.2.1</quarkus.platform.version>
 
     <!-- Quarkiverse Web Bundler: 与 Quarkus 4 对齐的 4.0.0 系列 -->
     <web-bundler.version>4.0.0</web-bundler.version>
@@ -28,6 +28,7 @@
 
     <compiler-plugin.version>3.16.0</compiler-plugin.version>
     <surefire-plugin.version>3.7.0</surefire-plugin.version>
+    <enforcer-plugin.version>3.7.0</enforcer-plugin.version>
   </properties>
 
   <!-- mvnpm 兜底仓库：Maven Central 上还没有的 npm 版本会从这里按需同步 -->
@@ -114,6 +115,29 @@
 
   <build>
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>${enforcer-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>enforce-versions</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireMavenVersion>
+                  <version>[3.9.0,)</version>
+                </requireMavenVersion>
+                <requireJavaVersion>
+                  <version>[25,)</version>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>${quarkus.platform.group-id}</groupId>
         <artifactId>quarkus-maven-plugin</artifactId>
